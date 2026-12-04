@@ -51,16 +51,20 @@ def tei_verdict(inventory):
                     "observed": observed,
                 }
             )
+    # Each nonempty region contributes one root element with no parent.
+    expected_parents = counts.get("element", 0) - counts.get("region", 0)
+    expected_sources = {"element": expected_parents} if expected_parents else {}
     parent = features.get("parent", {})
     if (
-        parent.get("kind") != "edge"
-        or set(parent.get("sources", {})) != {"element"}
-        or set(parent.get("targets", {})) != {"element"}
+        (parent and parent.get("kind") != "edge")
+        or parent.get("sources", {}) != expected_sources
+        or set(parent.get("targets", {})) != set(expected_sources)
     ):
         findings.append(
             {
                 "feature": "parent",
                 "expected_endpoint": "element",
+                "expected_sources": expected_sources,
                 "sources": parent.get("sources", {}),
                 "targets": parent.get("targets", {}),
             }

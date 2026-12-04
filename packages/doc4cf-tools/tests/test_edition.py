@@ -70,3 +70,14 @@ class EditionTest(unittest.TestCase):
                         finding["observed"]["element"] + 1,
                         finding["expected"]["element"],
                     )
+
+            tags.write_text(header + "\n\n" + rows)
+            parents = tf / "parent.tf"
+            parents.write_text(parents.read_text().rstrip().rsplit("\n", 1)[0] + "\n")
+            out = run("validate-tei", "missing-parent", 1)
+            (finding,) = json.loads((out / "verdict.json").read_text())["findings"]
+            self.assertEqual(finding["feature"], "parent")
+            self.assertEqual(
+                finding["sources"]["element"] + 1,
+                finding["expected_sources"]["element"],
+            )
