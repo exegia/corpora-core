@@ -88,7 +88,38 @@ def main():
     parser.add_argument("--model", help="Explicitly enable upstream AI enrichment")
     parser.add_argument("--provider", choices=sorted(PROVIDERS))
     parser.add_argument("--cache", type=Path, help="Private model response cache")
+    parser.add_argument(
+        "--context-dir", type=Path, help="Import a previously analyzed context"
+    )
+    parser.add_argument(
+        "--targeted-evidence",
+        action="store_true",
+        help="Use local evidence selection during model-assisted descriptions",
+    )
+    parser.add_argument(
+        "--describe-features", help="Comma-separated feature names for enrichment"
+    )
+    parser.add_argument(
+        "--dataset-instructions", type=Path, help="Instructions for context analysis"
+    )
+    parser.add_argument(
+        "--overview-notes", type=Path, help="Editor-supplied overview Markdown"
+    )
     args = parser.parse_args()
+    if args.context_dir and args.operation not in ("site", "markdown"):
+        parser.error("--context-dir is only used by site and markdown")
+    if args.dataset_instructions and args.operation != "analyze":
+        parser.error("--dataset-instructions requires analyze")
+    if args.overview_notes and args.operation not in ("site", "markdown"):
+        parser.error("--overview-notes requires site or markdown")
+    if (args.describe_features or args.targeted_evidence) and (
+        not args.model or args.operation not in ("site", "markdown")
+    ):
+        parser.error(
+            "feature enrichment requires site or markdown and an explicit model"
+        )
+    if args.targeted_evidence and not args.context_dir:
+        parser.error("--targeted-evidence requires --context-dir")
     if args.operation == "analyze" and not args.model:
         parser.error("analyze requires an explicit model")
     if (args.provider or args.cache) and not args.model:
@@ -129,6 +160,23 @@ def main():
             ]
             if args.provider:
                 command += ["--provider", args.provider]
+        if args.context_dir:
+            command += [
+                "--context-dir",
+                str(args.context_dir.resolve()),
+                "--context-pages",
+            ]
+        if args.targeted_evidence:
+            command.append("--targeted-evidence")
+        if args.describe_features:
+            command += ["--describe-features", args.describe_features]
+        if args.dataset_instructions:
+            command += [
+                "--dataset-instructions",
+                str(args.dataset_instructions.resolve()),
+            ]
+        if args.overview_notes:
+            command += ["--overview-notes", str(args.overview_notes.resolve())]
         subprocess.run(command, check=True, cwd=work)
         passed = True
         if args.operation in ("inventory", "validate-tei"):
