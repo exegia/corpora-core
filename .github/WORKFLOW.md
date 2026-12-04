@@ -251,3 +251,7 @@ including reasoning-token counts; partial text is rejected and is never cached a
 for Vercel and separates its cache; omitting it preserves the existing request defaults.
 `--gateway-max-tokens N` (1–32768, default 1024) sets the Vercel output cap; a non-default
 cap must fit the catalog's advertised model limit and uses a separate cache.
+
+### GitHub Actions dependencies
+
+The promotion and release jobs create their automation token with a pinned revision of `actions/create-github-app-token` v3. Security checks pin `actions/dependency-review-action` v5 and the matching CodeQL v4 init and analyze revisions.
