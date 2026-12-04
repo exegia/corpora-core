@@ -174,3 +174,7 @@ including reasoning-token counts; partial text is rejected and is never cached a
 for Vercel and separates its cache; omitting it preserves the existing request defaults.
 `--gateway-max-tokens N` (1–32768, default 1024) sets the Vercel output cap; a non-default
 cap must fit the catalog's advertised model limit and uses a separate cache.
+
+### GitHub Actions dependencies
+
+When reviewing workflow pin updates, check the validation and converter jobs together. They use the same `astral-sh/setup-uv` v10.4.0 revision.
