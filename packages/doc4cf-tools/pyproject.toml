@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "corpora-doc4cf"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "corpora-schema-types",
+  "doc4cf @ git+https://github.com/tonyjurg/Doc4CF.git@944b545d22c3b57ca2d8ef101e1b19a7581dab3f",
+  "jsonschema>=4.23,<5",
+]
+
+[tool.uv.sources]
+corpora-schema-types = { path = "../../generated/python" }
+
+[project.scripts]
+corpora-doc4cf = "corpora_doc4cf:main"
+
+[tool.hatch.metadata]
+allow-direct-references = true

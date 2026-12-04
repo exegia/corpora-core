@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'packages/tei-to-tf/**'
+      - 'packages/doc4cf-tools/**'
       - 'packages/quality-ai/**'
       - 'crates/corpora-core/**'
       - "crates/corpora-typegen/**"
@@ -26,6 +27,8 @@ jobs:
         with:
           node-version: '22'
       - run: make types-check
+      - name: Verify isolated Doc4CF exports and TEI feature coverage
+        run: uv run --locked --project packages/doc4cf-tools python -m unittest discover -s packages/doc4cf-tools/tests
       - name: Install and compile quality AI bridge
         run: npm ci --prefix packages/quality-ai
       - run: npm run check --prefix packages/quality-ai
