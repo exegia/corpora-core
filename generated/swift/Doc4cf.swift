@@ -5,6 +5,36 @@ import Foundation
 //
 // Domain `doc4cf`: Corpora verdict for the Doc4CF feature inventory of a TEI conversion.
 
+/// Owner-scoped export of a Doc4CF operation on an immutable source archive.
+public struct Doc4cfReport: Codable, Equatable, Sendable {
+    /// Digest of the worker version, input archive and operation options.
+    public var cacheKey: String
+    /// SHA-256 of the input ZIP bytes.
+    public var sourceDigest: String
+    /// Doc4CF operation used to create the export.
+    public var operation: String
+    /// Base64-encoded ZIP containing the portable report files.
+    public var archiveBase64: String
+    /// TEI validation outcome when applicable.
+    public var validationPassed: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case cacheKey = "cache_key"
+        case sourceDigest = "source_digest"
+        case operation
+        case archiveBase64 = "archive_base64"
+        case validationPassed = "validation_passed"
+    }
+
+    public init(cacheKey: String, sourceDigest: String, operation: String, archiveBase64: String, validationPassed: Bool? = nil) {
+        self.cacheKey = cacheKey
+        self.sourceDigest = sourceDigest
+        self.operation = operation
+        self.archiveBase64 = archiveBase64
+        self.validationPassed = validationPassed
+    }
+}
+
 /// Versioned TEI feature coverage check bound to an inventory source digest.
 public struct Doc4cfVerdict: Codable, Equatable, Sendable {
     /// Version of the Corpora verdict format.
