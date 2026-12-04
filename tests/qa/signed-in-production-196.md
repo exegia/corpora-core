@@ -1,24 +1,26 @@
 # Signed-in production QA for drafts and linking
 
-December 4, 2026 UTC. The QA accounts used synthetic data on the production web app and API. Core was at `9b46864`. The published API release was v0.10.1 (`7015556`). Fixture identifiers and object hashes are in the operator's private run record.
+December 4, 2026 UTC. Two dedicated accounts exercised the production web app and API with synthetic data. QA began on API v0.10.1 (`7015556`). The working-draft lifecycle passed on v0.10.3 (`22b6388`) using the original bytes of the replacement conversion. The Core QA branch started at `9b46864`. The operator's private receipt contains the fixture identifiers and exact object hashes.
 
 ## Working drafts
 
 | Operation | Production result |
 | --- | --- |
 | Sign in and list drafts | Both accounts received 200 and an empty draft list. The anonymous request returned 401. The owner received 401 with the same credential after logout. |
-| Submit a signed-in conversion | The converter accepted a small plain-text document with 202. The job succeeded and archive validation passed. |
-| Create a draft from that job | The draft API returned 404 with `Conversion job not found`. An operator lookup by the exact job ID and synthetic title confirmed that the converter stored a null owner. Its public capabilities reported `auth_required: false`. |
-| Inspect an unknown draft | The second account received byte-identical 404 response bodies for an unknown draft's metadata and archive. The foreign-draft comparison requires a successfully created draft. |
-| Clean up the failed run | After exact-ID approval, the operator removed the conversion row, result archive, and v1.0 snapshot. Both objects were 4,894 bytes with matching SHA-256 digests. Readback confirmed all three were absent. The failed draft call created zero registry rows or storage objects. |
+| Submit a signed-in conversion | The replacement plain-text conversion returned 202, succeeded, passed archive validation and stored the verified owner's ID. Anonymous and second-account requests for the job received the same 404 body as an unknown job. |
+| Create and retry | On v0.10.3, the first draft request returned 201. Repeating the request with the same job returned 200 with identical document and revision metadata, including manifest version `1.0.0`. |
+| Inspect and export | The owner saw one draft in the list. Its detail matched the create response. The 4,925-byte export matched the source archive, the draft registry digest and the recorded source digest by SHA-256. |
+| Check the second account | Its draft list stayed empty. For both metadata and archive requests, the foreign draft's 404 matched the status and response bytes for an unknown ID. Both sessions signed out with 204. |
 
-Converter PR #334 bound signed conversions to their verified owner. API v0.10.2 distinguished creation from replay under the document's registry lock. On a fresh local Supabase stack, two concurrent calls returned one 201 and one 200 for the same draft, and a later replay returned 200. The production OpenAPI advertised both responses. The registry retained row-level security, and only the service role could execute the new RPC among the application roles.
+After exact-ID approval, the operator removed the replacement conversion row and draft row in one transaction, then removed the conversion result, its `v1.0` snapshot and the draft archive. All three were 4,925 bytes and matched the recorded digest immediately before deletion. Readback confirmed both rows and all three objects were absent. A fresh owner session received an empty draft list and 404s for the deleted draft's metadata and archive.
 
-The first submission on the new converter deployment returned 401 and created no job. After the converter was configured with the production project's public signing-key URL, a fresh session passed verification. One replacement plain-text conversion returned 202, succeeded, validated, and stored the QA owner's verified user ID. Its 4,925-byte archive had manifest version `1.0.0` and current history label `v1.0`. The draft API returned 422 because its registry accepted two-part versions. Exact-ID readback confirmed the rejection created no draft row or archive.
+### Failures found during QA
 
-The owner retrieved the completed job. Both an anonymous request and the second QA account received the same 404 body for that job as for an unknown job. The replacement job remains available for the draft retry.
+The first conversion succeeded with a null owner. Draft creation returned 404. After exact-ID approval, the operator removed that job row and its two identical 4,894-byte archives, then verified all three were absent. The request had created no draft. Converter PR #334 bound signed conversions to their verified owner. The first submission on the new deployment returned 401 and created no job. Configuring the production project's public signing-key URL let the replacement job verify the owner's session.
 
-[Converter ownership fix](https://github.com/exegia/corpora-py/pull/334) · [Draft creation status fix](https://github.com/exegia/corpora-api/pull/207)
+API v0.10.2 distinguished creation from replay under the registry lock. Concurrent calls on a fresh local Supabase stack returned one 201 and one 200 for the same draft. In production the replacement archive had manifest version `1.0.0` and history label `v1.0`. The two-part version requirement returned 422 and wrote no draft row or archive. API v0.10.3 widened the API and database checks to accept a third numeric component. The deployed constraint was validated with row-level security enabled.
+
+[Converter ownership fix](https://github.com/exegia/corpora-py/pull/334) · [Draft creation status fix](https://github.com/exegia/corpora-api/pull/207) · [Manifest version fix](https://github.com/exegia/corpora-api/pull/212) · [Tested release](https://github.com/exegia/corpora-api/releases/tag/v0.10.3)
 
 ## Project linking
 
