@@ -16,6 +16,8 @@ Converter PR #334 bound signed conversions to their verified owner. API v0.10.2 
 
 The first submission on the new converter deployment returned 401 and created no job. After the converter was configured with the production project's public signing-key URL, a fresh session passed verification. One replacement plain-text conversion returned 202, succeeded, validated, and stored the QA owner's verified user ID. Its 4,925-byte archive had manifest version `1.0.0` and current history label `v1.0`. The draft API returned 422 because its registry accepted two-part versions. Exact-ID readback confirmed the rejection created no draft row or archive.
 
+The owner retrieved the completed job. Both an anonymous request and the second QA account received the same 404 body for that job as for an unknown job. The replacement job remains available for the draft retry.
+
 [Converter ownership fix](https://github.com/exegia/corpora-py/pull/334) · [Draft creation status fix](https://github.com/exegia/corpora-api/pull/207)
 
 ## Project linking
