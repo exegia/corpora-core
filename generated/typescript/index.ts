@@ -3,6 +3,7 @@
 
 export * from "./enums"
 export * from "./conversion"
+export * from "./doc4cf"
 export * from "./document"
 export * from "./explore"
 export * from "./ingest"

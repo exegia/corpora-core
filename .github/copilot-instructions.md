@@ -178,3 +178,7 @@ cap must fit the catalog's advertised model limit and uses a separate cache.
 ### GitHub Actions dependencies
 
 When reviewing workflow pin updates, check the validation and converter jobs together. They use the same `astral-sh/setup-uv` v10.4.0 revision.
+
+### TEI feature coverage
+
+The TEI converter workflow runs the edition fixture through the isolated [Doc4CF worker](../packages/doc4cf-tools/README.md). It checks character text, element tags and parent edges and exercises the HTML and Markdown exports.

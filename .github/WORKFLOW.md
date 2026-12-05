@@ -255,3 +255,7 @@ cap must fit the catalog's advertised model limit and uses a separate cache.
 ### GitHub Actions dependencies
 
 The promotion and release jobs create their automation token with a pinned revision of `actions/create-github-app-token` v3. Security checks pin `actions/dependency-review-action` v5 and the matching CodeQL v4 init and analyze revisions.
+
+### TEI feature coverage
+
+The TEI converter workflow runs the edition fixture through the isolated [Doc4CF worker](../packages/doc4cf-tools/README.md). It checks character text, element tags and parent edges and exercises the HTML and Markdown exports.
