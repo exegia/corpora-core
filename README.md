@@ -263,3 +263,7 @@ cap must fit the catalog's advertised model limit and uses a separate cache.
 ### GitHub Actions dependencies
 
 The Python validation and converter workflows install uv with `astral-sh/setup-uv` v10.4.0.
+
+### TEI feature coverage
+
+The TEI converter workflow runs the edition fixture through the isolated [Doc4CF worker](packages/doc4cf-tools/README.md). It checks character text, element tags and parent edges and exercises the HTML and Markdown exports.
