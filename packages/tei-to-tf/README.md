@@ -469,3 +469,7 @@ Editorial rejection and provenance conventions follow the inspected existing Cor
 TEI implementation at revision `7ff9dbad81f3ed9a914ea826fce52deaa119b5ec`; that Rust
 parser is in another checkout and is not silently substituted for this implementation.
 No external skill scripts or corpus data were copied into the package.
+
+### TEI feature coverage
+
+The TEI converter workflow runs the edition fixture through the isolated [Doc4CF worker](../../packages/doc4cf-tools/README.md). It checks character text, element tags and parent edges and exercises the HTML and Markdown exports.
